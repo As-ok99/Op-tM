@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # install.sh - Op-tM entrypoint.
 #   curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bash
-#   (private repo: add a token header, see README)
+#   (public repo: no token needed; if ever made private again, add a token header - see README)
 # Detects the environment, installs/clones the repo to ~/.local/share/Op-tM,
 # then opens the interactive menu. Idempotent: re-running updates in place.
 set -uo pipefail

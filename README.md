@@ -55,10 +55,12 @@ curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bas
 `~/.local/share/Op-tM` (รันซ้ำ = `git pull` อัปเดตที่เดิม), ลิงก์ `~/bin/op-tm`,
 แล้ว**เปิดเมนูทันที** — กด Enter/ลูกศรเลือกงานได้เลย ไม่ต้องรันคำสั่งแยก
 
-> **Repo เป็น private:** URL ข้างบนแบบ anonymous จะโหลดไม่ได้ (404) ให้ส่งโทเค็นไปด้วย
-> เช่น `curl -H "Authorization: Bearer $(gh auth token)" -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bash`
-> หรือเปลี่ยน repo เป็น public ก่อนใช้คำสั่งสั้น · ข้ามขั้นใช้เวลานานได้ด้วย
-> `... | bash -s -- --skip-pkg --skip-opencode`
+> **ค่าเริ่มต้นตอนนี้เป็น public** — ใช้คำสั่งสั้นด้านบนได้เลย ไม่ต้องใช้ token ใด ๆ
+> (ทดสอบ E2E จาก URL สาธารณะนี้จริงแล้วทั้ง clone และเมนู)
+> หมายเหตุ: ถ้าวันหลัง repo ถูกเปลี่ยนกลับเป็น private คำสั่ง anonymous จะโหลดไม่ได้ (404)
+> ให้แนบโทเค็นไปด้วยแทน:
+> `curl -H "Authorization: Bearer $(gh auth token)" -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bash`
+> ข้ามขั้นใช้เวลานานได้ด้วย `... | bash -s -- --skip-pkg --skip-opencode`
 
 ## เมนู (หน้าตาประมาณนี้ บนจอแคบ Termux)
 
