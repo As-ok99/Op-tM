@@ -37,7 +37,7 @@ OpenCode + oh-my-openagent บน Termux ให้ตรงสถานะ valid
 
 ```bash
 # ใส่เฉพาะตัวที่คุณใช้จริง - ตัวอื่นปล่อยว่าง/ลบออกได้
-CONTEXT7_API_KEY=...
+CONTEXT7_API_KEY=changeme-paste-real-key-here
 chmod 600 ~/.config/opencode/.env
 ```
 
