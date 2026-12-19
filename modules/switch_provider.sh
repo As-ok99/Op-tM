@@ -149,10 +149,21 @@ opt_switch_provider() {
     slug="${models[$MENU_RESULT]}"
     # 3) slot picker
     _switch_pick_slot || { opt_log "switch cancelled"; return 0; }
+    _SWITCH_PROVIDER="$chosen_provider"
   fi
   case "$slug" in
     *[!A-Za-z0-9_./-]*) opt_warn "slug contains invalid characters - nothing changed"; return 0 ;;
   esac
+  # Login / API-key guidance for the chosen provider (printed where it stays
+  # visible: right before the preview + confirmation prompt).
+  local _prov="${_SWITCH_PROVIDER:-${slug%%/*}}" _kurl _klabel
+  _kurl="$(opt_key_url "$_prov")"; _klabel="$(opt_key_label "$_prov")"
+  if [ "$_prov" = "opencode" ]; then
+    opt_log "Provider opencode (OpenCode Free): no API key needed for Free models - 'opencode auth login' is optional, only if you want an account."
+  else
+    ui_warnline "Provider $_prov may require login before use: run 'opencode auth login' and choose $_prov (or set its API key in ~/.config/opencode/.env via setup env)."
+    if [ -n "$_kurl" ]; then opt_log "Get a $_klabel API key: $_kurl"; else opt_log "No official key-page mapping for '$_prov' yet - use 'opencode auth login'."; fi
+  fi
   preview="$(_switch_preview "$_SWITCH_SPEC" "$slug")"
   opt_log "switch preview: $preview"
   ui_read_line "Apply this change? [y/N] " ans

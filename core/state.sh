@@ -132,3 +132,40 @@ state_backup_latest() {
 state_backup_count() {
   ls -d "$(opt_backup_root)"/opencode-config-* 2>/dev/null | wc -l | tr -d ' '
 }
+
+# Official API-key page per provider id (as reported by `opencode models`).
+# Empty for opencode itself: OpenCode Free models need no API key.
+opt_key_url() {
+  case "${1:-}" in
+    anthropic) printf 'https://console.anthropic.com/settings/keys' ;;
+    openai) printf 'https://platform.openai.com/api-keys' ;;
+    google|gemini) printf 'https://aistudio.google.com/apikey' ;;
+    openrouter) printf 'https://openrouter.ai/keys' ;;
+    groq) printf 'https://console.groq.com/keys' ;;
+    deepseek) printf 'https://platform.deepseek.com/api_keys' ;;
+    mistral) printf 'https://console.mistral.ai/api-keys' ;;
+    xai) printf 'https://console.x.ai/' ;;
+    togetherai|together) printf 'https://api.together.ai/settings/api-keys' ;;
+    fireworks) printf 'https://app.fireworks.ai/' ;;
+    context7) printf 'https://context7.com/dashboard' ;;
+    *) printf '' ;;
+  esac
+}
+
+opt_key_label() {
+  case "${1:-}" in
+    anthropic) printf 'Anthropic' ;;
+    openai) printf 'OpenAI' ;;
+    google|gemini) printf 'Gemini (Google AI Studio)' ;;
+    openrouter) printf 'OpenRouter' ;;
+    groq) printf 'Groq' ;;
+    deepseek) printf 'DeepSeek' ;;
+    mistral) printf 'Mistral' ;;
+    xai) printf 'xAI' ;;
+    togetherai|together) printf 'Together' ;;
+    fireworks) printf 'Fireworks' ;;
+    context7) printf 'Context7' ;;
+    opencode) printf 'OpenCode Free (no key needed)' ;;
+    *) printf '%s' "${1:-}" ;;
+  esac
+}

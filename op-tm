@@ -43,6 +43,13 @@ Op-tM - OpenCode Termux Modular
   op-tm validate|status|doctor|backup|update
   op-tm setup-full|setup-oc|setup-plugin-omo|setup-skills|setup-mcp|setup-env
   op-tm --skip-pkg --skip-opencode   (setup-oc / setup-full only)
+
+Credits (wrapper built on their validated state):
+  OpenCode bionic installer  https://github.com/bd-loser/opencode-bionic (pin 1.19.6-v1.f4e363c8)
+  oh-my-openagent (official)  https://github.com/code-yeongyu/oh-my-openagent (docs v2.9.1)
+  Context7                    https://context7.com/dashboard
+  OpenCode Free needs no API key ('opencode auth login' optional); keys go in
+  ~/.config/opencode/.env (chmod 600, never commit).
 USAGE
 }
 

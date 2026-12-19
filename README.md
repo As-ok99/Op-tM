@@ -7,6 +7,44 @@ OpenCode + oh-my-openagent บน Termux ให้ตรงสถานะ valid
 (pin `opencode 1.19.6-v1.f4e363c8`, `oh-my-openagent@5.1.154`,
 `chrome-devtools-mcp@1.17.0`, `@tokenizin/mcp-npx-fetch@1.0.0`, โมเดล OpenCode Free 20/20)
 
+## ต้อง Login / API Key (อ่านก่อน)
+
+- **OpenCode Free ไม่ต้องใช้ API key เลย** — สถานะ validated ทั้ง 20 slots เป็นโมเดล
+  Free ของ provider `opencode` ใช้ได้ทันทีหลังติดตั้ง
+  (`opencode auth login` เป็นทางเลือก เผื่อต้องการผูกบัญชี/เซสชันของตัวเองเท่านั้น)
+- **Context7 MCP เป็นข้อยกเว้น**: ต้องมีคีย์ก่อนใช้ — ออกคีย์ฟรีที่
+  <https://context7.com/dashboard> แล้วใส่ลง `.env` (ขั้นตอนด้านล่าง)
+  ถ้ายังไม่มีคีย์ MCP ตัวนี้จะว่าง/401 แต่ส่วนอื่นของ Op-tM ไม่พัง
+- provider เสียเงินอื่น ๆ (ตารางด้านล่าง) ต้อง login หรือใส่คีย์ของค่ายนั้นก่อน —
+  เมนู `switch provider` จะเตือน + โชว์ลิงก์ออกคีย์ของค่ายที่เลือกให้ทุกครั้ง
+
+| # | ค่าย | ใช้เมื่อ | ใส่ใน `.env` ชื่อ | ออกคีย์ที่ |
+|---|---|---|---|---|
+| 1 | Context7 | MCP `context7` (เอกสารไลบรารีล่าสุด) | `CONTEXT7_API_KEY` | https://context7.com/dashboard |
+| 2 | Anthropic | โมเดล Claude ผ่าน provider `anthropic` | `ANTHROPIC_API_KEY` | https://console.anthropic.com/settings/keys |
+| 3 | OpenAI | โมเดล OpenAI ผ่าน provider `openai` | `OPENAI_API_KEY` | https://platform.openai.com/api-keys |
+| 4 | Gemini | โมเดล Gemini ผ่าน provider `google` | `GEMINI_API_KEY` | https://aistudio.google.com/apikey |
+| 5 | OpenRouter | รวมโมเดลหลายค่ายผ่าน provider `openrouter` | `OPENROUTER_API_KEY` | https://openrouter.ai/keys |
+| 6 | Groq | โมเดลเร็วผ่าน provider `groq` | `GROQ_API_KEY` | https://console.groq.com/keys |
+| 7 | DeepSeek | โมเดล DeepSeek ผ่าน provider `deepseek` | `DEEPSEEK_API_KEY` | https://platform.deepseek.com/api_keys |
+| 8 | Mistral | โมเดล Mistral ผ่าน provider `mistral` | `MISTRAL_API_KEY` | https://console.mistral.ai/api-keys |
+| 9 | xAI | โมเดล xAI/Grok ผ่าน provider `xai` | `XAI_API_KEY` | https://console.x.ai/ |
+| 10 | Together / Fireworks | โมเดลโอเพนซอร์สผ่าน provider `togetherai` / `fireworks` | `TOGETHER_API_KEY` / `FIREWORKS_API_KEY` | https://api.together.ai/settings/api-keys · https://app.fireworks.ai/ |
+
+**วิธีใส่คีย์ (วิธีที่ถูกต้องเพียงวิธีเดียวของ repo นี้):** เลือก `setup env` ในเมนู
+(เห็นตารางข้างบนพร้อมสถานะ `set`/`not set` จากเครื่องจริง แล้วพิมพ์ชื่อค่าย/ชื่อตัวแปร)
+หรือเขียนไฟล์นี้เองที่ `~/.config/opencode/.env`:
+
+```bash
+# ใส่เฉพาะตัวที่คุณใช้จริง - ตัวอื่นปล่อยว่าง/ลบออกได้
+CONTEXT7_API_KEY=...
+chmod 600 ~/.config/opencode/.env
+```
+
+**ห้าม commit ไฟล์ `.env` เด็ดขาด** (`.gitignore` กันไว้ทั้งใน repo นี้และใน
+`~/.config/opencode/` แล้ว แต่ห้ามแชร์โฟลเดอร์ backup ด้วย เพราะข้างในมี `.env` จริง)
+ใส่คีย์แล้วให้ปิด/เปิด `opencode` ใหม่หนึ่งครั้งจึงจะมีผล
+
 ## ติดตั้ง
 
 ```bash
@@ -26,7 +64,7 @@ curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bas
 
 ```
   Op-tM - OpenCode Termux Modular
-  current state is read live from this machine
+  live status from this machine
 
   setup full          installed
   setup oc            installed
@@ -125,6 +163,22 @@ GitHub Actions (`.github/workflows/validate.yml`, badge บนหัวเอก
 - **ไม่มี API key จริงใน repo**: `.env` มีเฉพาะ placeholder `changeme-...` และ `.gitignore` กัน `.env`/`backups/`/`*.bak*` ไว้ทุกชั้น
 - **progress/spinner** ระหว่างขั้นโหลด (`pkg`, ตัวติดตั้ง OpenCode) — ไม่ค้างเงียบ และโชว์ log เมื่อพัง
 - งานยาวทุกตัวรองรับสถานการณ์ `curl (23)` ด้วยการเช็ค `df` ก่อน + `--retry 3` (อ่านคู่มือเดิม `OPENCODE_TERMUX_GUIDE.md` ประกอบ)
+
+## Credits / แหล่งที่มา
+
+Op-tM เป็น **wrapper / modular CLI** ที่สร้างขึ้นจากสถานะการติดตั้งที่ผ่านการ validate
+ของสองแหล่งต่อไปนี้ (ไม่ใช่โค้ดต้นฉบับของใครทั้งสอง):
+
+- **OpenCode (bionic build) installer** — https://github.com/bd-loser/opencode-bionic
+  (pin ที่ใช้ซ้ำคือ `1.19.6-v1.f4e363c8`; ตัวติดตั้งนี้คือเหตุผลที่ลงบน Termux/arm64 ได้
+  แทนที่จะลงผ่าน npm ตามปกติ)
+- **oh-my-openagent (official)** — https://github.com/code-yeongyu/oh-my-openagent
+  (ยึดตาม installation guide ของ upstream, docs v2.9.1: plugin pin `5.1.154`,
+  ไฟล์ `tui.json`/`omo.jsonc` และ heuristic การ map โมเดล/agents/categories)
+- **Context7** — https://context7.com/dashboard (MCP เอกสารไลบรารี; คีย์ออกที่ลิงก์นี้)
+
+ขอบคุณผู้ดูแลทั้งสองโปรเจกต์ — Op-tM ทำหน้าที่แค่จัดโครงสร้าง (core/modules/assets)
+และเมนู TUI ให้งานติดตั้ง/ดูแลทั้งหมดทำซ้ำได้บน Termux โดยไม่ต้องจำขั้นตอนเอง
 
 ## โครงสร้าง
 
