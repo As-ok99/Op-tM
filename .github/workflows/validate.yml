@@ -1,0 +1,48 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: bash -n (all shell files)
+        run: |
+          bash -n install.sh op-tm
+          find core modules -name '*.sh' -print0 | xargs -0 -n1 bash -n
+          echo "bash -n: OK"
+
+      - name: secret scan
+        run: |
+          set -e
+          # Real-looking keys must never be tracked. The placeholder
+          # (changeme-...) intentionally does not match these patterns.
+          if grep -RInE 'ctx7sk-[A-Za-z0-9-]{8,}|sk-[A-Za-z0-9]{20,}' --exclude-dir=.git .; then
+            echo "ERROR: secret-looking string found in repo" >&2; exit 1
+          fi
+          if grep -RIn '^CONTEXT7_API_KEY=' --exclude-dir=.git . | grep -v 'changeme-' ; then
+            echo "ERROR: CONTEXT7_API_KEY with a real value found in repo" >&2; exit 1
+          fi
+          if git ls-files | grep -E '(^|/)\.env$|^backups/|\.bak'; then
+            echo "ERROR: .env/backup files must not be tracked" >&2; exit 1
+          fi
+          echo "secret scan: clean"
+
+      - name: sandbox setup + validate
+        env:
+          HOME: ${{ runner.temp }}/optm-home
+          OPTM_ALLOW_MISSING_OPENCODE: "1"
+        run: |
+          set -e
+          mkdir -p "$HOME"
+          ./op-tm --skip-pkg --skip-opencode setup-full </dev/null
+          ./op-tm validate
+          ./op-tm status </dev/null | head -n 5

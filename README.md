@@ -1,5 +1,7 @@
 # Op-tM — OpenCode Termux Modular
 
+![CI](https://github.com/As-ok99/Op-tM/actions/workflows/validate.yml/badge.svg)
+
 Core + Modules + Interactive CLI Menu (pure bash / ANSI) สำหรับติดตั้งและดูแล
 OpenCode + oh-my-openagent บน Termux ให้ตรงสถานะ validated ที่บันทึกไว้
 (pin `opencode 1.19.6-v1.f4e363c8`, `oh-my-openagent@5.1.154`,
@@ -38,6 +40,7 @@ curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bas
   switch provider     20 slots
   status              dashboard
   doctor              installed
+  update              ccf507f
   clean backups       2 backups
   exit
 
@@ -62,13 +65,58 @@ curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bas
 | backup | สำรอง `~/.config/opencode` + `~/.omo/omo.jsonc` → `~/backups/opencode-config-<เวลา>/` พร้อม `MANIFEST.txt` + `SHA256SUMS.txt` |
 | restore | เลือก backup ด้วยลูกศร → verify sha256 → กู้คืน (backup สถานะปัจจุบันก่อนเสมอ) |
 | validate | ตรวจ pin, JSONC parse, โมเดล Free 20/20, `.env` 600, `.gitignore`, `SKILL.md` frontmatter |
-| switch provider | เลือก 1 slot (model/small_model/agents/categories) แล้วพิมพ์ slug ใหม่ `provider/model` — แก้ไฟล์เฉพาะจุดหลัง backup |
+| switch provider | interactive จริงจาก `opencode models`: เลือก provider (จัดกลุ่ม) → เลือกโมเดล → เลือก slot (เดี่ยว หรือทั้ง 20) → ยืนยัน → backup → แก้ → validate อัตโนมัติ (ดูหัวข้อด้านล่าง) |
+| update | `git pull --ff-only` เอาโค้ดล่าสุด แล้ว validate ให้ทันที (restart `op-tm` เพื่อใช้โค้ดใหม่) |
 | status | dashboard สถานะจริง (เวอร์ชัน, โมเดล, MCP, env, backup ล่าสุด, ดิสก์) |
 | doctor | หาสาเหตุพังยอดฮิต: ดิสก์ < ~2 GiB (`curl (23)`), Chrome :9222 ไม่ตอบ, `.env` placeholder, omo-cli patch, ast-grep runtime |
 | clean backups | เลือก backup ที่จะลบด้วยลูกศร + ยืนยัน `y/N` ทุกครั้ง |
 
-ใช้แบบไม่เปิดเมนู (scriptable) ก็ได้: `op-tm validate` · `op-tm status` ·
+ใช้แบบไม่เปิดเมนู (scriptable) ก็ได้: `op-tm validate` · `op-tm status` · `op-tm update` ·
 `op-tm doctor` · `op-tm backup` · `op-tm setup-skills` ฯลฯ (ดู `op-tm --help`)
+
+## switch provider (interactive จริง)
+
+เลือก `switch provider` ในเมนู แล้วไล่ 3 ชั้นด้วยลูกศร/`j`/`k` + `Enter` เหมือนเมนูหลัก:
+
+1. **เลือก provider** — ระบบรัน `opencode models` ให้ แล้วจัดกลุ่มตาม provider
+   (ข้างรายการคือจำนวนโมเดล เช่น `opencode  88 models`)
+2. **เลือกโมเดล** — เฉพาะของ provider นั้น เรียงตามที่ opencode รายงาน;
+   โมเดลในเซ็ต validated Free จะติดป้าย `free` กำกับ
+3. **เลือก slot ปลายทาง** — `all 20 slots` (model + small_model + agents 10 + categories 8)
+   หรือเลือกเดี่ยวทีละ slot (agent/category แต่ละตัวก็เลือกได้ ข้างรายการคือ slug ปัจจุบัน)
+
+จากนั้นระบบโชว์ preview แบบนี้แล้วถามยืนยัน `[y/N]`:
+
+```
+[Op-tM] switch preview: opencode/big-pickle, opencode/deepseek-v4.1-flash-free, ... distinct -> opencode/big-pickle (20 slots)
+Apply this change? [y/N]
+```
+
+กด `y` แล้วระบบจะ **backup ก่อนแก้ทุกครั้ง** → แก้เฉพาะ slug ใน `opencode.jsonc`/`omo.jsonc`
+(replace แบบเจาะจง ไม่เขียนไฟล์ทับทั้งก้อน) → **validate ให้อัตโนมัติ** ถ้าเลือกโมเดลนอกเซ็ต
+OpenCode Free ที่ validated ไว้ validate จะ FAIL โดยตั้งใจพร้อมบอกที่ตั้ง backup —
+วิธีเปิดเซ็ตเพิ่มคือแก้รายการอนุญาตใน `modules/validate.sh` พร้อมคู่มือ ไม่ใช่ปิดการตรวจ
+
+ถ้า `opencode models` ว่าง (ไม่พบ binary/ยังไม่ login) ระบบจะถอยไปโหมดพิมพ์ slug เอง
+แบบเดิมให้แทน โดยขั้นตอน backup/แก้/validate ยังเหมือนเดิม
+
+## อัปเดต Op-tM (`op-tm update`)
+
+```bash
+op-tm update        # หรือเลือก update ในเมนู
+```
+
+ทำ `git pull --ff-only` ในโฟลเดอร์ที่ติดตั้ง (`~/.local/share/Op-tM` หรือ checkout ปัจจุบัน)
+แล้วรัน `validate` ให้ทันทีและรายงานหัวคอมมิตก่อน→หลัง
+(ถ้า clone แบบไม่มี `.git` จะเรียก `install.sh` ใหม่แทน) — หลังอัปเดตให้ปิด/เปิด
+`op-tm` ใหม่หนึ่งครั้งเพื่อให้โค้ดเมนูที่ถืออยู่เป็นเวอร์ชันล่าสุด
+
+## CI
+
+GitHub Actions (`.github/workflows/validate.yml`, badge บนหัวเอกสารนี้) รันบนทุก
+`push`/`pull_request`: `bash -n` ทุกไฟล์เชลล์, สแกนหา secret/ไฟล์ `.env`/backup ที่อาจหลุดเข้า repo,
+และจำลองเครื่องใหม่ด้วย `HOME` sandbox (`setup-full` แบบข้าม pkg/opencode แล้ว `validate`
+โดยตั้ง `OPTM_ALLOW_MISSING_OPENCODE=1` เพราะ CI เป็น ubuntu เปล่า) — ทั้งหมดต้องเขียวก่อนถือว่า merge ได้
 
 ## หลักการสำคัญ
 

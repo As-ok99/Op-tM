@@ -87,7 +87,9 @@ print("VALIDATE PASS (20/20 Free models, pinned versions, .env 600)")
 PYEOF
   fi
   local ver; ver="$(state_opencode_version)"
-  if [ -z "$ver" ]; then ui_fail "opencode not found in PATH"; fail=1
+  if [ -z "$ver" ]; then
+    if [ "${OPTM_ALLOW_MISSING_OPENCODE:-0}" = "1" ]; then ui_warnline "opencode not found (allowed: OPTM_ALLOW_MISSING_OPENCODE=1, e.g. CI)"
+    else ui_fail "opencode not found in PATH"; fail=1; fi
   elif [ "$ver" = "$OPTM_PINNED_OPENCODE_VERSION" ]; then ui_ok "opencode --version == $OPTM_PINNED_OPENCODE_VERSION"
   else ui_fail "opencode --version is $ver, expected $OPTM_PINNED_OPENCODE_VERSION"; fail=1; fi
   [ "$fail" = "0" ] && opt_log "validate: OK" || opt_warn "validate: FAILURES above"

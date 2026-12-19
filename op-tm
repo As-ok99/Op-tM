@@ -28,7 +28,7 @@ for _f in core/log.sh core/ui.sh core/state.sh core/menu.sh core/backup.sh \
           modules/setup_oc.sh modules/setup_plugin_omo.sh modules/setup_skills.sh \
           modules/setup_mcp.sh modules/setup_env.sh modules/validate.sh \
           modules/switch_provider.sh modules/status.sh modules/doctor.sh \
-          modules/clean_backups.sh modules/setup_full.sh; do
+          modules/clean_backups.sh modules/setup_full.sh modules/update.sh; do
   # shellcheck disable=SC1090
   . "$OPTM_ROOT/$_f" || { printf '[Op-tM] ERROR: cannot source %s\n' "$_f" >&2; exit 1; }
 done
@@ -40,7 +40,7 @@ usage() {
   cat <<'USAGE'
 Op-tM - OpenCode Termux Modular
   op-tm                        interactive menu (arrow keys / j k, Enter, q)
-  op-tm validate|status|doctor|backup
+  op-tm validate|status|doctor|backup|update
   op-tm setup-full|setup-oc|setup-plugin-omo|setup-skills|setup-mcp|setup-env
   op-tm --skip-pkg --skip-opencode   (setup-oc / setup-full only)
 USAGE
@@ -50,12 +50,12 @@ build_menu() {
   MENU_ITEMS=(
     "setup full" "setup oc" "setup plugin omo" "setup skills" "setup mcp"
     "setup env" "backup" "restore" "validate" "switch provider"
-    "status" "doctor" "clean backups" "exit"
+    "status" "doctor" "update" "clean backups" "exit"
   )
   MENU_STATUS=(
     "$(state_opencode)" "$(state_opencode)" "$(state_plugin)" "$(state_skills)" "$(state_mcp)"
     "$(state_env)" "$(state_backup_latest)" "$(state_backup_count) backups" "$(state_models)"
-    "20 slots" "dashboard" "$(state_opencode)" "$(state_backup_count) backups" ""
+    "20 slots" "dashboard" "$(state_opencode)" "$(state_update_status)" "$(state_backup_count) backups" ""
   )
   MENU_SUBTITLE="live status from this machine"
 }
@@ -75,6 +75,7 @@ run_action() {
     "switch provider")  opt_switch_provider ;;
     "status")           opt_status ;;
     "doctor")           opt_doctor ;;
+    "update")           opt_update ;;
     "clean backups")    opt_clean_backups ;;
     "exit")             return 2 ;;
   esac
@@ -94,6 +95,7 @@ main() {
     validate) opt_validate ;;
     status) opt_status ;;
     doctor) opt_doctor ;;
+    update) opt_update ;;
     backup) do_backup >/dev/null; opt_log "backup: $LAST_BACKUP" ;;
     setup-full) opt_setup_full ;;
     setup-oc) opt_setup_oc ;;
