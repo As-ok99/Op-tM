@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# op-tm - Op-tM CLI entrypoint: interactive TUI menu + scriptable subcommands.
+#   op-tm                 interactive menu (live status from this machine)
+#   op-tm validate|status|doctor|backup|setup-full|setup-oc|setup-plugin-omo|setup-skills|setup-mcp|setup-env
+#   op-tm --skip-pkg --skip-opencode   (forwarded to setup-oc/setup-full)
+set -uo pipefail
+
+# Resolve repo root (follow symlinks, e.g. ~/bin/op-tm -> ~/.local/share/Op-tM/op-tm)
+_src="${BASH_SOURCE[0]:-$0}"
+while [ -L "$_src" ]; do
+  _d="$(dirname "$_src")"; _t="$(readlink "$_src")"
+  case "$_t" in /*) _src="$_t" ;; *) _src="$_d/$_t" ;; esac
+done
+OPTM_ROOT="$(dirname "$_src")"
+if [ ! -f "$OPTM_ROOT/core/menu.sh" ] && [ -f "$HOME/.local/share/Op-tM/core/menu.sh" ]; then
+  OPTM_ROOT="$HOME/.local/share/Op-tM"
+fi
+export OPTM_ROOT
+
+# Input: stdin normally; /dev/tty when piped (curl | bash).
+OPTM_INPUT_FD=0
+if [ ! -t 0 ] && (exec 3</dev/tty) 2>/dev/null; then
+  exec {OPTM_INPUT_FD}</dev/tty
+fi
+export OPTM_INPUT_FD
+
+for _f in core/log.sh core/ui.sh core/state.sh core/menu.sh core/backup.sh \
+          modules/setup_oc.sh modules/setup_plugin_omo.sh modules/setup_skills.sh \
+          modules/setup_mcp.sh modules/setup_env.sh modules/validate.sh \
+          modules/switch_provider.sh modules/status.sh modules/doctor.sh \
+          modules/clean_backups.sh modules/setup_full.sh; do
+  # shellcheck disable=SC1090
+  . "$OPTM_ROOT/$_f" || { printf '[Op-tM] ERROR: cannot source %s\n' "$_f" >&2; exit 1; }
+done
+
+OPTM_SKIP_PKG="${OPTM_SKIP_PKG:-0}"; OPTM_SKIP_OPENCODE="${OPTM_SKIP_OPENCODE:-0}"
+export OPTM_SKIP_PKG OPTM_SKIP_OPENCODE
+
+usage() {
+  cat <<'USAGE'
+Op-tM - OpenCode Termux Modular
+  op-tm                        interactive menu (arrow keys / j k, Enter, q)
+  op-tm validate|status|doctor|backup
+  op-tm setup-full|setup-oc|setup-plugin-omo|setup-skills|setup-mcp|setup-env
+  op-tm --skip-pkg --skip-opencode   (setup-oc / setup-full only)
+USAGE
+}
+
+build_menu() {
+  MENU_ITEMS=(
+    "setup full" "setup oc" "setup plugin omo" "setup skills" "setup mcp"
+    "setup env" "backup" "restore" "validate" "switch provider"
+    "status" "doctor" "clean backups" "exit"
+  )
+  MENU_STATUS=(
+    "$(state_opencode)" "$(state_opencode)" "$(state_plugin)" "$(state_skills)" "$(state_mcp)"
+    "$(state_env)" "$(state_backup_latest)" "$(state_backup_count) backups" "$(state_models)"
+    "20 slots" "dashboard" "$(state_opencode)" "$(state_backup_count) backups" ""
+  )
+  MENU_SUBTITLE="live status from this machine"
+}
+
+run_action() {
+  local rc=0
+  case "${MENU_ITEMS[$MENU_RESULT]}" in
+    "setup full")       opt_setup_full ;;
+    "setup oc")         opt_setup_oc ;;
+    "setup plugin omo") opt_setup_plugin_omo ;;
+    "setup skills")     opt_setup_skills ;;
+    "setup mcp")        opt_setup_mcp ;;
+    "setup env")        opt_setup_env ;;
+    "backup")           do_backup >/dev/null; opt_log "backup: $LAST_BACKUP" ;;
+    "restore")          backup_pick_and_restore ;;
+    "validate")         opt_validate ;;
+    "switch provider")  opt_switch_provider ;;
+    "status")           opt_status ;;
+    "doctor")           opt_doctor ;;
+    "clean backups")    opt_clean_backups ;;
+    "exit")             return 2 ;;
+  esac
+  rc=$?
+  [ "$rc" -ne 0 ] && opt_warn "function exited with code $rc"
+  return 0
+}
+
+main() {
+  local cmd="${1:-menu}"
+  case "$cmd" in
+    --skip-pkg) OPTM_SKIP_PKG=1; shift; main "$@"; return $? ;;
+    --skip-opencode) OPTM_SKIP_OPENCODE=1; shift; main "$@"; return $? ;;
+  esac
+  case "$cmd" in
+    -h|--help|help) usage ;;
+    validate) opt_validate ;;
+    status) opt_status ;;
+    doctor) opt_doctor ;;
+    backup) do_backup >/dev/null; opt_log "backup: $LAST_BACKUP" ;;
+    setup-full) opt_setup_full ;;
+    setup-oc) opt_setup_oc ;;
+    setup-plugin-omo) opt_setup_plugin_omo ;;
+    setup-skills) opt_setup_skills ;;
+    setup-mcp) opt_setup_mcp ;;
+    setup-env) opt_setup_env ;;
+    menu)
+      while true; do
+        OPTM_BACKUP_DONE=""
+        build_menu
+        menu_select || break
+        run_action
+        [ "$?" = "2" ] && break
+        ui_pause
+      done
+      opt_log "bye"
+      ;;
+    *) opt_err "unknown command: $cmd"; usage >&2; return 2 ;;
+  esac
+}
+
+if [ "${BASH_SOURCE[0]:-$0}" = "$0" ]; then
+  main "$@"
+  exit $?
+fi

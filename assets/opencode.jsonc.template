@@ -1,0 +1,49 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/muse-ember-1.1-free",
+  "small_model": "opencode/deepseek-v4.1-flash-free",
+  "plugin": [
+    "oh-my-openagent@5.1.154"
+  ],
+  "mcp": {
+    "servers": {
+      // ควบคุมเบราว์เซอร์ผ่านพอร์ต Chrome DevTools (แทน Playwright)
+      "chrome-devtools": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "chrome-devtools-mcp@1.17.0",
+          "--browserUrl",
+          "http://127.0.0.1:9222"
+        ],
+        "timeout": {
+          "startup": 15000,
+          "execution": 30000
+        }
+      },
+      // ดึงเนื้อหาเว็บแปลงเป็น Markdown/Text/JSON ด้วย Node.js ล้วน
+      "fetch": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@tokenizin/mcp-npx-fetch@1.0.0"
+        ],
+        "timeout": {
+          "startup": 15000,
+          "execution": 30000
+        }
+      },
+      // ดึงเอกสารโค้ดและไลบรารีล่าสุดจาก Context7
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "oauth": false,
+        "headers": {
+          "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+// OMO configuration
+{
+  "[opencode]": {
+    "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/assets/omo.schema.json",
+    "agents": {
+      "sisyphus": {
+        "model": "opencode/muse-ember-1.1-free",
+        "reasoning": "max"
+      },
+      "hephaestus": {
+        "model": "opencode/big-pickle",
+        "reasoning": "medium"
+      },
+      "oracle": {
+        "model": "opencode/subq-savant-1.4-free",
+        "reasoning": "xhigh"
+      },
+      "explore": {
+        "model": "opencode/deepseek-v4.1-flash-free"
+      },
+      "multimodal-looker": {
+        "model": "opencode/nemotron-3.5-super-vl-free",
+        "reasoning": "low"
+      },
+      "prometheus": {
+        "model": "opencode/muse-ember-1.1-free",
+        "reasoning": "high"
+      },
+      "metis": {
+        "model": "opencode/muse-ember-1.1-free",
+        "reasoning": "high"
+      },
+      "momus": {
+        "model": "opencode/deepseek-v4.1-flash-free",
+        "reasoning": "high"
+      },
+      "atlas": {
+        "model": "opencode/deepseek-v4.1-flash-free"
+      },
+      "sisyphus-junior": {
+        "model": "opencode/big-pickle"
+      }
+    },
+    "categories": {
+      "visual-engineering": {
+        "model": "opencode/nemotron-3.5-super-vl-free",
+        "reasoning": "high"
+      },
+      "ultrabrain": {
+        "model": "opencode/subq-savant-1.4-free",
+        "reasoning": "max"
+      },
+      "deep": {
+        "model": "opencode/big-pickle",
+        "reasoning": "medium"
+      },
+      "artistry": {
+        "model": "opencode/muse-ember-1.1-free",
+        "reasoning": "high"
+      },
+      "quick": {
+        "model": "opencode/deepseek-v4.1-flash-free"
+      },
+      "unspecified-low": {
+        "model": "opencode/big-pickle",
+        "reasoning": "medium"
+      },
+      "unspecified-high": {
+        "model": "opencode/muse-ember-1.1-free",
+        "reasoning": "medium"
+      },
+      "writing": {
+        "model": "opencode/muse-ember-1.1-free",
+        "reasoning": "low"
+      }
+    }
+  },
+  "_migrations": [
+    "2026-08-reasoning-unification"
+  ]
+}

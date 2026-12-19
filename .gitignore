@@ -1,0 +1,7 @@
+.env
+backups/
+*.bak*
+node_modules/
+package.json
+package-lock.json
+bun.lock
