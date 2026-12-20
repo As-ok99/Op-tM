@@ -20,6 +20,9 @@ jobs:
           find core modules -name '*.sh' -print0 | xargs -0 -n1 bash -n
           echo "bash -n: OK"
 
+      - name: env/pkg selection tests
+        run: bash tests/env-pkg-test.sh
+
       - name: secret scan
         run: |
           set -e
