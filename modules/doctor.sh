@@ -3,6 +3,7 @@
 
 opt_doctor() {
   local fail=0 kb
+  _state_prime_opencode_cache
   ui_title "Op-tM - doctor"
   # disk / curl(23)
   kb="$(df -k "$HOME" 2>/dev/null | awk 'NR==2{print $4}')"

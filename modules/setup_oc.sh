@@ -55,6 +55,7 @@ _setup_oc_pkg_list() { # -> sets _SETUP_OC_PKGS (available list) and _SETUP_OC_N
 
 opt_setup_oc() {
   local cur cmd p c
+  _state_prime_opencode_cache
   check_disk
   ensure_dirs
   if [ "${OPTM_SKIP_PKG:-0}" = "1" ]; then
@@ -89,12 +90,15 @@ opt_setup_oc() {
     # which cannot land in this prefix - use the extract+copy module instead.
     opt_log "Termux re detected - delegating to setup-oc-termux-re (extract+copy)"
     opt_setup_oc_termux_re "$OPTM_PINNED_OPENCODE_VERSION"
-    return $?
+    local _rc=$?
+    _state_reset_opencode_cache # binary was replaced; next read must re-probe
+    return "$_rc"
   fi
   opt_log "installing opencode $OPTM_PINNED_OPENCODE_VERSION (current: ${cur:-none})"
   cmd="curl --retry 3 -fsSL $OPTM_OPENCODE_INSTALL_URL | OPENCODE_VERSION=$OPTM_PINNED_OPENCODE_VERSION bash"
   ui_spinner_run "install opencode (curl --retry 3)" bash -c "$cmd" || return 1
   hash -r 2>/dev/null || true
+  _state_reset_opencode_cache # installer just replaced the binary; re-probe below
   cur="$(state_opencode_version)"
   if [ "$cur" != "$OPTM_PINNED_OPENCODE_VERSION" ]; then
     opt_warn "version after install: ${cur:-unknown} (expected $OPTM_PINNED_OPENCODE_VERSION)"

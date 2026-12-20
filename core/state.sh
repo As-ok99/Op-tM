@@ -75,10 +75,34 @@ write_if_changed() {
   fi
 }
 
-state_opencode_version() {
+# opencode --version spawns the 243MB binary (~1.2s on this device) and
+# build_menu probes it 3x per redraw, so the result is memoized per
+# process. _state_prime_opencode_cache MUST be called bare (not in $())
+# to populate the current shell; $(...) subshells then inherit the warm
+# cache. Anything that installs/replaces the binary must call
+# _state_reset_opencode_cache afterwards (setup_oc branches and the menu
+# run_action wrapper do).
+_OPTM_OC_VERSION_CACHE=""
+_OPTM_OC_VERSION_CACHED=0
+
+_state_prime_opencode_cache() {
+  [ "$_OPTM_OC_VERSION_CACHED" = "1" ] && return 0
+  local v=""
   if command -v opencode >/dev/null 2>&1; then
-    opencode --version 2>/dev/null | head -n 1 | tr -d ' \r' || true
+    v="$(opencode --version 2>/dev/null | head -n 1 | tr -d ' \r')"
   fi
+  _OPTM_OC_VERSION_CACHE="$v"
+  _OPTM_OC_VERSION_CACHED=1
+}
+
+_state_reset_opencode_cache() {
+  _OPTM_OC_VERSION_CACHE=""
+  _OPTM_OC_VERSION_CACHED=0
+}
+
+state_opencode_version() {
+  [ "$_OPTM_OC_VERSION_CACHED" = "1" ] || _state_prime_opencode_cache
+  printf '%s' "$_OPTM_OC_VERSION_CACHE"
 }
 
 state_opencode() {

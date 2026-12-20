@@ -2,6 +2,7 @@
 # modules/status.sh - dashboard from real machine state.
 
 opt_status() {
+  _state_prime_opencode_cache
   ui_title "Op-tM - status"
   printf '  %-18s %s\n' "opencode"      "$(state_opencode_version 2>/dev/null || echo '-')"
   printf '  %-18s %s\n' "opencode pin"  "$OPTM_PINNED_OPENCODE_VERSION"
