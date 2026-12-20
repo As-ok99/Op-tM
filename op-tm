@@ -55,17 +55,36 @@ USAGE
 }
 
 build_menu() {
-  MENU_ITEMS=(
-    "setup full" "setup oc" "setup oc termux re" "setup plugin omo" "setup skills" "setup mcp"
-    "setup env" "backup" "restore" "validate" "switch provider"
-    "status" "doctor" "update" "clean backups" "exit"
+  # One menu, filtered per environment: only the OpenCode installer that
+  # matches this house is offered (extract+copy on Termux re, bionic dpkg
+  # elsewhere); every shared item works in both houses. CLI subcommands
+  # keep their own guards for direct/scripted use.
+  local env_type subtitle_env
+  env_type="$(opt_env_type)"
+  MENU_TITLE="Op-tM - OpenCode Termux Modular"
+  MENU_ITEMS=("setup full"); MENU_STATUS=("$(state_opencode)")
+  if [ "$env_type" = "termux-re" ]; then
+    MENU_ITEMS+=("setup oc termux re"); MENU_STATUS+=("$(state_oc_termux_re)")
+    subtitle_env="Termux re (com.termux.re)"
+  elif [ "$env_type" = "termux" ]; then
+    MENU_ITEMS+=("setup oc"); MENU_STATUS+=("$(state_opencode)")
+    subtitle_env="Termux official"
+  else
+    MENU_ITEMS+=("setup oc"); MENU_STATUS+=("$(state_opencode)")
+    subtitle_env="other environment"
+  fi
+  MENU_ITEMS+=(
+    "setup plugin omo" "setup skills" "setup mcp" "setup env" "backup" "restore"
+    "validate" "switch provider" "status" "doctor" "update" "clean backups" "exit"
   )
-  MENU_STATUS=(
-    "$(state_opencode)" "$(state_opencode)" "$(state_oc_termux_re)" "$(state_plugin)" "$(state_skills)" "$(state_mcp)"
-    "$(state_env)" "$(state_backup_latest)" "$(state_backup_count) backups" "$(state_models)"
-    "20 slots" "dashboard" "$(state_opencode)" "$(state_update_status)" "$(state_backup_count) backups" ""
+  MENU_STATUS+=(
+    "$(state_plugin)" "$(state_skills)" "$(state_mcp)" "$(state_env)"
+    "$(state_backup_latest)" "$(state_backup_count) backups" "$(state_models)"
+    "20 slots" "dashboard" "$(state_opencode)" "$(state_update_status)"
+    "$(state_backup_count) backups" ""
   )
-  MENU_SUBTITLE="live status from this machine"
+  MENU_SUBTITLE="$subtitle_env · live status"
+  MENU_HINT="^v/jk move · Enter select · q/Esc quit"
 }
 
 run_action() {
