@@ -18,6 +18,41 @@ _pkg_available() { # _pkg_available <pkg>
   [ -n "$c" ] && [ "$c" != "(none)" ]
 }
 
+_setup_oc_pkg_list() { # -> sets _SETUP_OC_PKGS (available list) and _SETUP_OC_NODE_PKG
+  # Core tools the agent runtime relies on: ripgrep backs grep/glob
+  # search, jq backs JSON handling; both exist in official Termux and in
+  # the Termux re repo, and are filtered like everything else below.
+  local want="git curl ca-certificates python tmux gh coreutils ripgrep jq" avail="" node_pkg="" p
+  if _pkg_available nodejs; then
+    node_pkg="nodejs"
+  elif _pkg_available nodejs-lts; then
+    node_pkg="nodejs-lts"
+    opt_log "nodejs has no candidate in this repo - using nodejs-lts instead"
+  fi
+  if [ -n "$node_pkg" ]; then
+    want="$want $node_pkg npm"
+  else
+    opt_warn "no node runtime package (nodejs/nodejs-lts) in this repo - skipping npm too (npx MCP unavailable)"
+  fi
+  if _pkg_available bun; then
+    want="$want bun"
+  else
+    opt_warn "bun not available via pkg in this repo (e.g. Termux re) - skipping bun; plugin itself is unaffected"
+  fi
+  # Optional extras only when the repo carries them, skipped silently when
+  # not (ast-grep/shellcheck are absent from the Termux re repo today;
+  # doctor and the fix-ast-grep item explain that path instead of warning
+  # on every setup run).
+  for p in ast-grep shellcheck; do
+    _pkg_available "$p" && want="$want $p"
+  done
+  for p in $want; do
+    if _pkg_available "$p"; then avail="$avail $p"; else opt_warn "pkg $p has no candidate in this repo - skipping"; fi
+  done
+  _SETUP_OC_NODE_PKG="$node_pkg"
+  _SETUP_OC_PKGS="$avail"
+}
+
 opt_setup_oc() {
   local cur cmd p c
   check_disk
@@ -26,26 +61,8 @@ opt_setup_oc() {
     opt_log "skip pkg (--skip-pkg)"
   elif command -v pkg >/dev/null 2>&1; then
     ui_spinner_run "pkg update" pkg update -y || return 1
-    local want="git curl ca-certificates python tmux gh coreutils" avail="" node_pkg=""
-    if _pkg_available nodejs; then
-      node_pkg="nodejs"
-    elif _pkg_available nodejs-lts; then
-      node_pkg="nodejs-lts"
-      opt_log "nodejs has no candidate in this repo - using nodejs-lts instead"
-    fi
-    if [ -n "$node_pkg" ]; then
-      want="$want $node_pkg npm"
-    else
-      opt_warn "no node runtime package (nodejs/nodejs-lts) in this repo - skipping npm too (npx MCP unavailable)"
-    fi
-    if _pkg_available bun; then
-      want="$want bun"
-    else
-      opt_warn "bun not available via pkg in this repo (e.g. Termux re) - skipping bun; plugin itself is unaffected"
-    fi
-    for p in $want; do
-      if _pkg_available "$p"; then avail="$avail $p"; else opt_warn "pkg $p has no candidate in this repo - skipping"; fi
-    done
+    _setup_oc_pkg_list
+    local avail="$_SETUP_OC_PKGS"
     # shellcheck disable=SC2086
     if ! ui_spinner_run "pkg install base packages" pkg install -y $avail; then
       opt_warn "bulk pkg install failed - retrying per-package"

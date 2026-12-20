@@ -55,7 +55,7 @@ opt_doctor() {
     sg_bin=""
   done
   if [ -n "$sg_bin" ] && "$sg_bin" --version >/dev/null 2>&1; then ui_ok "ast-grep runtime present ($sg_bin)"
-  elif [ -n "$sg_bin" ]; then ui_warnline "ast-grep runtime downloaded but not executable on this system ($sg_bin) - sg tool may be unavailable"
+  elif [ -n "$sg_bin" ]; then ui_warnline "ast-grep runtime downloaded but not executable on this system ($sg_bin) - sg tool may be unavailable; try menu 'fix ast-grep' (needs Termux ast-grep pkg - not in Termux re repo yet)"
   else ui_warnline "ast-grep runtime missing at ~/.omo/runtime/ast-grep/linux-arm64/ (sg tool may be unavailable)"; fi
   [ "$fail" = "0" ] && opt_log "doctor: OK (warnings above, if any)" || opt_warn "doctor: FAILURES above"
   return "$fail"
