@@ -117,10 +117,16 @@ assert_no_line "$off_items" "setup oc termux re" "menu(official): no setup oc te
 assert_line "$oth_items" "setup oc" "menu(other): offers setup oc"
 assert_no_line "$oth_items" "setup oc termux re" "menu(other): no setup oc termux re"
 for items in "$re_items" "$off_items" "$oth_items"; do
-  for shared in "setup full" "fix ast-grep" "continue session" "list sessions" "doctor" "validate"; do
+  for shared in "setup full" "fix ast-grep" "continue session" "list sessions" "op-tm-omo-level" "doctor" "validate"; do
     assert_line "$items" "$shared" "menu: shared item present: $shared"
   done
 done
+
+echo "-- omo-level dashboard (show)"
+level_out="$(opt_omo_level show 2>&1)"
+printf '%s\n' "$level_out" | grep -q "op-tm-omo-level (experimental)" && note_ok "omo-level: dashboard header" || note_fail "omo-level: dashboard header missing"
+printf '%s\n' "$level_out" | grep -q "L0 core" && note_ok "omo-level: L0 line present" || note_fail "omo-level: L0 line missing"
+printf '%s\n' "$level_out" | grep -q "next unlock" && note_ok "omo-level: next-unlock hint present" || note_fail "omo-level: next-unlock hint missing"
 
 if [ "$FAILS" = 1 ]; then echo "env-pkg-test: FAILED"; exit 1; fi
 echo "env-pkg-test: PASS"
