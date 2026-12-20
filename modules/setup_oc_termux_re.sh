@@ -50,6 +50,7 @@ opt_setup_oc_termux_re() {
       "cancel"
     )
     MENU_STATUS=("$cur" "" "")
+    MENU_TITLE="setup oc termux re"
     MENU_SUBTITLE="Termux re - pick opencode version (current: ${cur:-none})"
     menu_select || { opt_log "setup oc termux re cancelled - nothing changed"; return 0; }
     case "$MENU_RESULT" in

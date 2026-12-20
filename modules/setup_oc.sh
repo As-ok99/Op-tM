@@ -1,16 +1,61 @@
 #!/usr/bin/env bash
 # modules/setup_oc.sh - OpenCode only (bionic pin, NOT npm). Honors
 # --skip-pkg/--skip-opencode passed to op-tm/install.sh or env equivalents.
+# Pkg step is repo-aware: Termux re (com.termux.re) ships no `nodejs` or
+# `bun` package (it has `nodejs-lts` instead), and one unavailable name
+# aborts the whole bulk `pkg install` transaction - which used to kill
+# setup-full before any config was written. So: fall back to nodejs-lts
+# when nodejs has no candidate, filter out any name without a candidate,
+# warn (not abort) on optional failures, and only fail hard when an
+# essential tool (git/curl/python3) is still missing afterwards.
+
+_pkg_candidate() { # _pkg_candidate <pkg>: apt candidate version, empty if none
+  apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/{print $2; exit}'
+}
+
+_pkg_available() { # _pkg_available <pkg>
+  local c; c="$(_pkg_candidate "$1")"
+  [ -n "$c" ] && [ "$c" != "(none)" ]
+}
 
 opt_setup_oc() {
-  local cur cmd
+  local cur cmd p c
   check_disk
   ensure_dirs
   if [ "${OPTM_SKIP_PKG:-0}" = "1" ]; then
     opt_log "skip pkg (--skip-pkg)"
   elif command -v pkg >/dev/null 2>&1; then
     ui_spinner_run "pkg update" pkg update -y || return 1
-    ui_spinner_run "pkg install base packages" pkg install -y git curl ca-certificates nodejs python tmux bun gh coreutils || return 1
+    local want="git curl ca-certificates python tmux gh coreutils" avail="" node_pkg=""
+    if _pkg_available nodejs; then
+      node_pkg="nodejs"
+    elif _pkg_available nodejs-lts; then
+      node_pkg="nodejs-lts"
+      opt_log "nodejs has no candidate in this repo - using nodejs-lts instead"
+    fi
+    if [ -n "$node_pkg" ]; then
+      want="$want $node_pkg npm"
+    else
+      opt_warn "no node runtime package (nodejs/nodejs-lts) in this repo - skipping npm too (npx MCP unavailable)"
+    fi
+    if _pkg_available bun; then
+      want="$want bun"
+    else
+      opt_warn "bun not available via pkg in this repo (e.g. Termux re) - skipping bun; plugin itself is unaffected"
+    fi
+    for p in $want; do
+      if _pkg_available "$p"; then avail="$avail $p"; else opt_warn "pkg $p has no candidate in this repo - skipping"; fi
+    done
+    # shellcheck disable=SC2086
+    if ! ui_spinner_run "pkg install base packages" pkg install -y $avail; then
+      opt_warn "bulk pkg install failed - retrying per-package"
+      for p in $avail; do
+        pkg install -y "$p" >/dev/null 2>&1 || opt_warn "pkg install failed: $p (continuing)"
+      done
+    fi
+    for c in git curl python3; do
+      if ! command -v "$c" >/dev/null 2>&1; then opt_err "required tool still missing after pkg step: $c"; return 1; fi
+    done
   else
     opt_warn "pkg not found (not Termux?) - skipping pkg step"
   fi

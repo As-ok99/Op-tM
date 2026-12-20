@@ -24,7 +24,15 @@ warn() { printf '[install] WARN: %s\n' "$*" >&2; }
 die() { printf '[install] ERROR: %s\n' "$*" >&2; exit 1; }
 
 # --- environment checks -------------------------------------------------------
-case " ${PREFIX:-} " in *"com.termux"*) log "environment: Termux detected" ;; *) warn "PREFIX does not look like Termux - continuing anyway (sandbox/Linux ok)" ;; esac
+case "${PREFIX:-}" in
+  */com.termux.re/files/usr) log "environment: Termux re (com.termux.re) detected" ;;
+  */com.termux/files/usr) log "environment: Termux official detected" ;;
+  *) case "${TERMUX_APP__PACKAGE_NAME:-}" in
+       com.termux.re) log "environment: Termux re (com.termux.re) detected" ;;
+       com.termux) log "environment: Termux official detected" ;;
+       *) warn "environment not recognized as Termux (PREFIX=${PREFIX:-unset}) - continuing anyway (sandbox/Linux ok); Termux-re installer stays disabled" ;;
+     esac ;;
+esac
 log "disk: $(df -h "$HOME" 2>/dev/null | awk 'NR==2{print $4" free"}')"
 avail_kb="$(df -k "$HOME" 2>/dev/null | awk 'NR==2{print $4}')"
 [ -n "${avail_kb:-}" ] && [ "$avail_kb" -lt 2097152 ] 2>/dev/null && warn "less than ~2 GiB free - curl (23) risk; free space first"
@@ -72,14 +80,45 @@ fi
 chmod +x "$DEST/op-tm" "$DEST/install.sh" 2>/dev/null || true
 mkdir -p "$HOME/bin" 2>/dev/null || true
 ln -sf "$DEST/op-tm" "$HOME/bin/op-tm" 2>/dev/null || warn "could not symlink ~/bin/op-tm (non-fatal)"
+# A fresh Termux PATH contains $PREFIX/bin but not ~/bin, so a ~/bin-only
+# symlink leaves `op-tm` unfindable in new shells. Prefer $PREFIX/bin (on
+# PATH by default in both Termux flavours); fall back to teaching .bashrc.
+if [ -n "${PREFIX:-}" ] && mkdir -p "$PREFIX/bin" 2>/dev/null && ln -sf "$DEST/op-tm" "$PREFIX/bin/op-tm" 2>/dev/null; then
+  log "op-tm on PATH: $PREFIX/bin/op-tm"
+elif ! grep -q 'op-tm CLI lives in ~/bin' "$HOME/.bashrc" 2>/dev/null; then
+  touch "$HOME/.bashrc" 2>/dev/null || true
+  cat >> "$HOME/.bashrc" <<'EOF'
+
+# op-tm CLI lives in ~/bin (symlink created by install.sh) - keep it on PATH
+case ":$PATH:" in
+  *":$HOME/bin:"*) ;;
+  *) export PATH="$HOME/bin:$PATH" ;;
+esac
+EOF
+  log "added ~/bin to PATH in ~/.bashrc (open a new shell, then run: op-tm)"
+else
+  log "op-tm ready at ~/bin/op-tm (PATH already covers it)"
+fi
 
 log "installed to $DEST"
+missing_final=""
+for c in git curl python3; do command -v "$c" >/dev/null 2>&1 || missing_final="$missing_final $c"; done
+if [ -n "$missing_final" ]; then
+  warn "still missing:$missing_final - open a new shell and run 'op-tm doctor'"
+else
+  log "preflight OK: git/curl/python3 present - type 'op-tm' anytime to reopen this menu"
+fi
 if [ "${OPTM_NO_MENU:-0}" = "1" ]; then
-  log "OPTM_NO_MENU=1 - run '$DEST/op-tm' to open the menu"
+  log "OPTM_NO_MENU=1 - run 'op-tm' to open the menu"
   exit 0
 fi
-log "opening menu (Enter/arrows work from here; q to quit)"
 menu_args=()
 [ "$SKIP_PKG" = "1" ] && menu_args+=(--skip-pkg)
 [ "$SKIP_OC" = "1" ] && menu_args+=(--skip-opencode)
-exec bash "$DEST/op-tm" "${menu_args[@]}"
+if [ -t 0 ] || (exec 3</dev/tty) 2>/dev/null; then
+  log "opening menu (arrows/jk · Enter · q to quit)"
+  exec bash "$DEST/op-tm" "${menu_args[@]}"
+fi
+log "no terminal attached - open Termux and run: op-tm"
+# shellcheck disable=SC2086
+log "  (or directly: $DEST/op-tm ${menu_args[*]})"
