@@ -18,11 +18,12 @@ opt_doctor() {
   # opencode pin
   if [ "$(state_opencode)" = "installed" ]; then ui_ok "opencode pinned $(state_opencode_version)"
   else ui_warnline "opencode state: $(state_opencode)"; fi
-  if opt_is_termux_re; then
-    ui_ok "Termux re detected (com.termux.re) - install opencode via 'setup oc termux re' (extract+copy)"
-  else
-    ui_warnline "not Termux re (PREFIX=${PREFIX:-unset}) - 'setup oc termux re' disabled here; standard 'setup oc' path applies"
-  fi
+  local env_type; env_type="$(opt_env_type)"
+  case "$env_type" in
+    termux-re) ui_ok "Termux re detected (com.termux.re) - install opencode via 'setup oc termux re' (extract+copy)" ;;
+    termux) ui_ok "Termux official detected - install opencode via 'setup oc' (bionic dpkg); 'setup oc termux re' not needed here" ;;
+    *) ui_warnline "environment type '$env_type' (PREFIX=${PREFIX:-unset}) - standard 'setup oc' path applies; Termux re installer disabled" ;;
+  esac
   # Chrome :9222
   if curl -fsS --max-time 2 http://127.0.0.1:9222/json/version >/dev/null 2>&1; then
     ui_ok "Chrome DevTools reachable at 127.0.0.1:9222"
@@ -44,8 +45,17 @@ opt_doctor() {
   else
     ui_warnline "omo-cli not installed (~/.local/share/omo-cli missing) - only needed for the oh-my-openagent CLI, not the plugin"
   fi
-  # ast-grep runtime
-  if [ -x "$(opt_omo_dir)/runtime/ast-grep/linux-arm64/ast-grep" ]; then ui_ok "ast-grep runtime present"
+  # ast-grep runtime: bundled file is named `sg` under linux-arm64/
+  # (older builds called it `ast-grep`). A downloaded-but-not-runnable
+  # binary (e.g. glibc build on Android) passes -x, so probe by running
+  # it instead of only testing the execute bit.
+  local sg_bin=""
+  for sg_bin in "$(opt_omo_dir)/runtime/ast-grep/linux-arm64/sg" "$(opt_omo_dir)/runtime/ast-grep/linux-arm64/ast-grep"; do
+    [ -x "$sg_bin" ] && break
+    sg_bin=""
+  done
+  if [ -n "$sg_bin" ] && "$sg_bin" --version >/dev/null 2>&1; then ui_ok "ast-grep runtime present ($sg_bin)"
+  elif [ -n "$sg_bin" ]; then ui_warnline "ast-grep runtime downloaded but not executable on this system ($sg_bin) - sg tool may be unavailable"
   else ui_warnline "ast-grep runtime missing at ~/.omo/runtime/ast-grep/linux-arm64/ (sg tool may be unavailable)"; fi
   [ "$fail" = "0" ] && opt_log "doctor: OK (warnings above, if any)" || opt_warn "doctor: FAILURES above"
   return "$fail"

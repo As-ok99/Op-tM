@@ -22,8 +22,26 @@ opt_bin_dir() { printf '%s' "$HOME/bin"; }
 # Termux re = same Termux codebase under a different Android package
 # (com.termux.re), so $PREFIX differs and the stock bionic .deb payload path
 # (data/data/com.termux/...) does not land in this app's prefix.
+# Single environment probe used by menu routing, doctor and status.
+# $PREFIX is authoritative; TERMUX_APP__PACKAGE_NAME is the fallback
+# (some launchers set it even when PREFIX is customised). Prints one of:
+#   termux-re  com.termux.re (custom prefix, RE apt repo)
+#   termux     com.termux (official Termux)
+#   other      desktop Linux / sandbox / unknown
+opt_env_type() {
+  case "${PREFIX:-}" in
+    */com.termux.re/files/usr) printf 'termux-re'; return ;;
+    */com.termux/files/usr) printf 'termux'; return ;;
+  esac
+  case "${TERMUX_APP__PACKAGE_NAME:-}" in
+    com.termux.re) printf 'termux-re' ;;
+    com.termux) printf 'termux' ;;
+    *) printf 'other' ;;
+  esac
+}
+
 opt_is_termux_re() {
-  case "${PREFIX:-}" in */com.termux.re/files/usr) return 0 ;; *) return 1 ;; esac
+  [ "$(opt_env_type)" = "termux-re" ]
 }
 
 state_oc_termux_re() {

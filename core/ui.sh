@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# core/ui.sh - Vercel-style minimal UI: one accent, muted secondary text,
-# inverted selection row. Colors only on a TTY and when NO_COLOR unset.
+# core/ui.sh - Vercel CLI style: monochrome palette (bright-white bold
+# headings, gray secondary text, inverted selection row). Semantic
+# green/red are kept only for PASS/FAIL status lines so results stay
+# scannable. Colors only on a TTY and when NO_COLOR unset.
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
   UI_RESET=$'\033[0m'; UI_BOLD=$'\033[1m'; UI_DIM=$'\033[2m'
-  UI_ACCENT=$'\033[38;5;33m'; UI_MUTED=$'\033[38;5;245m'
-  UI_GREEN=$'\033[38;5;42m'; UI_RED=$'\033[38;5;203m'; UI_YELLOW=$'\033[38;5;214m'
-  UI_SEL_BG=$'\033[48;5;255m'; UI_SEL_FG=$'\033[38;5;0m'
+  UI_ACCENT=$'\033[1;97m'; UI_MUTED=$'\033[90m'
+  UI_GREEN=$'\033[38;5;42m'; UI_RED=$'\033[38;5;203m'; UI_YELLOW=$'\033[1m'
+  UI_SEL_BG=$'\033[7m'; UI_SEL_FG=$'\033[1m'
 else
   UI_RESET=''; UI_BOLD=''; UI_DIM=''; UI_ACCENT=''; UI_MUTED=''
   UI_GREEN=''; UI_RED=''; UI_YELLOW=''; UI_SEL_BG=''; UI_SEL_FG=''
