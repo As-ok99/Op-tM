@@ -29,7 +29,7 @@ for _f in core/log.sh core/ui.sh core/state.sh core/menu.sh core/backup.sh \
           modules/setup_mcp.sh modules/setup_env.sh modules/validate.sh \
           modules/switch_provider.sh modules/status.sh modules/doctor.sh \
           modules/clean_backups.sh modules/setup_full.sh modules/update.sh \
-          modules/fix_astgrep.sh modules/opencode_cli.sh; do
+          modules/fix_astgrep.sh modules/opencode_cli.sh modules/omo_level.sh; do
   # shellcheck disable=SC1090
   . "$OPTM_ROOT/$_f" || { printf '[Op-tM] ERROR: cannot source %s\n' "$_f" >&2; exit 1; }
 done
@@ -44,6 +44,7 @@ Op-tM - OpenCode Termux Modular
   op-tm validate|status|doctor|backup|update
   op-tm setup-full|setup-oc|setup-plugin-omo|setup-skills|setup-mcp|setup-env|fix-astgrep
   op-tm continue|sessions|models|stats [args...]  (guarded passthrough to opencode; continue execs)
+  op-tm omo-level [show]   (experimental capability dashboard; show = print only)
   op-tm --skip-pkg --skip-opencode   (setup-oc / setup-full only)
   op-tm setup-oc-termux-re [1|2|VERSION]  Termux re only: sha-verified extract+copy (see modules/setup_oc_termux_re.sh)
 
@@ -79,12 +80,12 @@ build_menu() {
   MENU_ITEMS+=(
     "setup plugin omo" "setup skills" "setup mcp" "setup env" "backup" "restore"
     "validate" "switch provider" "status" "doctor" "fix ast-grep" "continue session"
-    "list sessions" "update" "clean backups" "exit"
+    "list sessions" "op-tm-omo-level" "update" "clean backups" "exit"
   )
   MENU_STATUS+=(
     "$(state_plugin)" "$(state_skills)" "$(state_mcp)" "$(state_env)"
     "$(state_backup_latest)" "$(state_backup_count) backups" "$(state_models)"
-    "20 slots" "dashboard" "$(state_opencode)" "$(state_astgrep)" "" ""
+    "20 slots" "dashboard" "$(state_opencode)" "$(state_astgrep)" "" "" "$(state_omo_level)"
     "$(state_update_status)" "$(state_backup_count) backups" ""
   )
   MENU_SUBTITLE="$subtitle_env · live status"
@@ -110,6 +111,7 @@ run_action() {
     "fix ast-grep")     opt_fix_astgrep ;;
     "continue session") opt_continue ;;
     "list sessions")    opt_sessions ;;
+    "op-tm-omo-level")  opt_omo_level ;;
     "update")           opt_update ;;
     "clean backups")    opt_clean_backups ;;
     "exit")             return 2 ;;
@@ -145,6 +147,7 @@ main() {
     setup-mcp) opt_setup_mcp ;;
     setup-env) opt_setup_env ;;
     fix-astgrep) opt_fix_astgrep ;;
+    omo-level) shift; opt_omo_level "$@" ;;
     menu)
       while true; do
         OPTM_BACKUP_DONE=""
