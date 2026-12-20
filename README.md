@@ -70,6 +70,7 @@ curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bas
 
   setup full          installed
   setup oc            installed
+  setup oc termux re  installed
   setup plugin omo    pinned
   setup skills        installed
   setup mcp           3/3
@@ -97,7 +98,8 @@ curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bas
 | เมนู | ทำอะไร |
 |---|---|
 | setup full | OC + plugin omo + skills + MCP + `.env` ต่อเนื่อง (backup ครั้งเดียวก่อนเริ่ม) |
-| setup oc | เฉพาะ OpenCode (bionic pin `1.19.6-v1.f4e363c8`, ไม่ใช้ npm; `--retry 3` + เช็ค `df`) |
+| setup oc | เฉพาะ OpenCode (bionic pin `1.19.6-v1.f4e363c8`, ไม่ใช้ npm; `--retry 3` + เช็ค `df`) — บน Termux re จะถูกส่งต่อไป `setup oc termux re` ให้อัตโนมัติ |
+| setup oc termux re | เฉพาะ Termux re (`com.termux.re`): แตก .deb จาก `bd-loser/opencode-bionic` ตรวจ SHA256 แล้ว copy binary ไป `$PREFIX/bin/opencode` (ดูหัวข้อ Termux re ด้านล่าง); บน Termux ปกติเมนูนี้ใช้ไม่ได้ |
 | setup plugin omo | plugin pin ใน `opencode.jsonc` (คีย์ `plugin`) + `tui.json` + `omo.jsonc` |
 | setup skills | `skill-creator/SKILL.md` จาก `assets/` + โครงสร้างโฟลเดอร์ |
 | setup mcp | เซิร์ฟเวอร์ `chrome-devtools` (:9222) / `fetch` / `context7` ใน `opencode.jsonc` แบบแก้เฉพาะบล็อก |
@@ -110,6 +112,23 @@ curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bas
 | status | dashboard สถานะจริง (เวอร์ชัน, โมเดล, MCP, env, backup ล่าสุด, ดิสก์) |
 | doctor | หาสาเหตุพังยอดฮิต: ดิสก์ < ~2 GiB (`curl (23)`), Chrome :9222 ไม่ตอบ, `.env` placeholder, omo-cli patch, ast-grep runtime |
 | clean backups | เลือก backup ที่จะลบด้วยลูกศร + ยืนยัน `y/N` ทุกครั้ง |
+
+### Termux re (`com.termux.re`) — `setup oc termux re`
+
+Termux re คือ Termux codebase เดียวกันแต่คนละชื่อ package Android ทำให้
+`$PREFIX` เป็น `/data/data/com.termux.re/files/usr` — ตัว `.deb` จาก
+`bd-loser/opencode-bionic` ข้างในเป็น path `/data/data/com.termux/files/usr/bin/opencode`
+(ของ Termux ปกติ) ดังนั้นขั้น `dpkg -i` ของ installer เดิมจะลงผิดที่/permission denied
+บน Termux re เมนู `setup oc termux re` จึงแตกไฟล์ .deb, ตรวจ SHA256 กับ release,
+ทดสอบ binary (`--version`) ก่อน แล้วค่อยสำรอง binary เดิมไว้ที่
+`$PREFIX/lib/opencode/opencode.bak.<เวลา>` และ copy ตัวใหม่ทับแบบ atomic
+(rollback ให้ถ้าเช็คหลังลงไม่ผ่าน) พร้อมคง workaround `LD_LIBRARY_PATH` ให้ TUI native lib
+
+เลือกเวอร์ชันในเมนูย่อยได้เลย (`1.19.6-v1.f4e363c8` ตัว pin หรือ `2.6.6-dev.12296222` ตัว dev)
+หรือสั่งตรงแบบ scriptable: `op-tm setup-oc-termux-re 1.19.6-v1.f4e363c8` /
+`op-tm setup-oc-termux-re 2.6.6-dev.12296222` (ไฟล์ .deb ที่โหลดแล้วเก็บ cache ไว้ที่
+`cache/` ใน repo ซึ่งถูก gitignore ไว้ — ตั้ง `OPTM_OC_DEB_DIR` ชี้โฟลเดอร์ .deb ที่มีอยู่แล้วได้)
+บน Termux ปกติรายการนี้จะรายงานว่าใช้ไม่ได้และแนะนำให้ใช้ `setup oc` แทน
 
 ใช้แบบไม่เปิดเมนู (scriptable) ก็ได้: `op-tm validate` · `op-tm status` · `op-tm update` ·
 `op-tm doctor` · `op-tm backup` · `op-tm setup-skills` ฯลฯ (ดู `op-tm --help`)

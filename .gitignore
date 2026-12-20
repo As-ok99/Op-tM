@@ -1,5 +1,6 @@
 .env
 backups/
+cache/
 *.bak*
 node_modules/
 package.json

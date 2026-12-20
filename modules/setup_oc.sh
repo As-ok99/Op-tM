@@ -22,6 +22,13 @@ opt_setup_oc() {
     opt_log "opencode $OPTM_PINNED_OPENCODE_VERSION already installed - skipping installer"
     return 0
   fi
+  if opt_is_termux_re; then
+    # Termux re: bionic install.sh ends in `dpkg -i` of a com.termux payload,
+    # which cannot land in this prefix - use the extract+copy module instead.
+    opt_log "Termux re detected - delegating to setup-oc-termux-re (extract+copy)"
+    opt_setup_oc_termux_re "$OPTM_PINNED_OPENCODE_VERSION"
+    return $?
+  fi
   opt_log "installing opencode $OPTM_PINNED_OPENCODE_VERSION (current: ${cur:-none})"
   cmd="curl --retry 3 -fsSL $OPTM_OPENCODE_INSTALL_URL | OPENCODE_VERSION=$OPTM_PINNED_OPENCODE_VERSION bash"
   ui_spinner_run "install opencode (curl --retry 3)" bash -c "$cmd" || return 1

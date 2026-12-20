@@ -3,16 +3,32 @@
 # filesystem helpers. Menu statuses MUST come from here (never hardcoded).
 
 OPTM_PINNED_OPENCODE_VERSION="1.19.6-v1.f4e363c8"
+OPTM_OC_DEV_VERSION="2.6.6-dev.12296222"
+OPTM_OC_119_SHA256="fe065fcbec194a5c42b0234172046f33833864f66b57e31eac111b5548480c41"
+OPTM_OC_266_SHA256="36fd60cffc6cc54440b50857ab6c235f3273aa57811da31e011e30d4ed143f5a"
 OPTM_PINNED_PLUGIN="oh-my-openagent@5.1.154"
 OPTM_PINNED_CHROME="chrome-devtools-mcp@1.17.0"
 OPTM_PINNED_FETCH="@tokenizin/mcp-npx-fetch@1.0.0"
 OPTM_OPENCODE_INSTALL_URL="https://raw.githubusercontent.com/bd-loser/opencode-bionic/main/install.sh"
+OPTM_OPENCODE_REPO_SLUG="bd-loser/opencode-bionic"
+OPTM_OPENCODE_DEB_BASE="https://github.com/bd-loser/opencode-bionic/releases/download"
 OPTM_REPO_SLUG="As-ok99/Op-tM"
 
 opt_oc_dir()  { printf '%s' "$HOME/.config/opencode"; }
 opt_omo_dir() { printf '%s' "$HOME/.omo"; }
 opt_backup_root() { printf '%s' "$HOME/backups"; }
 opt_bin_dir() { printf '%s' "$HOME/bin"; }
+
+# Termux re = same Termux codebase under a different Android package
+# (com.termux.re), so $PREFIX differs and the stock bionic .deb payload path
+# (data/data/com.termux/...) does not land in this app's prefix.
+opt_is_termux_re() {
+  case "${PREFIX:-}" in */com.termux.re/files/usr) return 0 ;; *) return 1 ;; esac
+}
+
+state_oc_termux_re() {
+  if opt_is_termux_re; then state_opencode; else printf 'termux-re only'; fi
+}
 
 ensure_dirs() {
   mkdir -p "$(opt_oc_dir)" "$(opt_omo_dir)" "$(opt_backup_root)" "$(opt_bin_dir)" \

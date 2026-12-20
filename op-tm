@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # op-tm - Op-tM CLI entrypoint: interactive TUI menu + scriptable subcommands.
 #   op-tm                 interactive menu (live status from this machine)
-#   op-tm validate|status|doctor|backup|setup-full|setup-oc|setup-plugin-omo|setup-skills|setup-mcp|setup-env
+#   op-tm validate|status|doctor|backup|setup-full|setup-oc|setup-oc-termux-re|setup-plugin-omo|setup-skills|setup-mcp|setup-env
 #   op-tm --skip-pkg --skip-opencode   (forwarded to setup-oc/setup-full)
 set -uo pipefail
 
@@ -25,7 +25,7 @@ fi
 export OPTM_INPUT_FD
 
 for _f in core/log.sh core/ui.sh core/state.sh core/menu.sh core/backup.sh \
-          modules/setup_oc.sh modules/setup_plugin_omo.sh modules/setup_skills.sh \
+          modules/setup_oc.sh modules/setup_oc_termux_re.sh modules/setup_plugin_omo.sh modules/setup_skills.sh \
           modules/setup_mcp.sh modules/setup_env.sh modules/validate.sh \
           modules/switch_provider.sh modules/status.sh modules/doctor.sh \
           modules/clean_backups.sh modules/setup_full.sh modules/update.sh; do
@@ -43,6 +43,7 @@ Op-tM - OpenCode Termux Modular
   op-tm validate|status|doctor|backup|update
   op-tm setup-full|setup-oc|setup-plugin-omo|setup-skills|setup-mcp|setup-env
   op-tm --skip-pkg --skip-opencode   (setup-oc / setup-full only)
+  op-tm setup-oc-termux-re [1|2|VERSION]  Termux re only: sha-verified extract+copy (see modules/setup_oc_termux_re.sh)
 
 Credits (wrapper built on their validated state):
   OpenCode bionic installer  https://github.com/bd-loser/opencode-bionic (pin 1.19.6-v1.f4e363c8)
@@ -55,12 +56,12 @@ USAGE
 
 build_menu() {
   MENU_ITEMS=(
-    "setup full" "setup oc" "setup plugin omo" "setup skills" "setup mcp"
+    "setup full" "setup oc" "setup oc termux re" "setup plugin omo" "setup skills" "setup mcp"
     "setup env" "backup" "restore" "validate" "switch provider"
     "status" "doctor" "update" "clean backups" "exit"
   )
   MENU_STATUS=(
-    "$(state_opencode)" "$(state_opencode)" "$(state_plugin)" "$(state_skills)" "$(state_mcp)"
+    "$(state_opencode)" "$(state_opencode)" "$(state_oc_termux_re)" "$(state_plugin)" "$(state_skills)" "$(state_mcp)"
     "$(state_env)" "$(state_backup_latest)" "$(state_backup_count) backups" "$(state_models)"
     "20 slots" "dashboard" "$(state_opencode)" "$(state_update_status)" "$(state_backup_count) backups" ""
   )
@@ -72,6 +73,7 @@ run_action() {
   case "${MENU_ITEMS[$MENU_RESULT]}" in
     "setup full")       opt_setup_full ;;
     "setup oc")         opt_setup_oc ;;
+    "setup oc termux re") opt_setup_oc_termux_re ;;
     "setup plugin omo") opt_setup_plugin_omo ;;
     "setup skills")     opt_setup_skills ;;
     "setup mcp")        opt_setup_mcp ;;
@@ -106,6 +108,7 @@ main() {
     backup) do_backup >/dev/null; opt_log "backup: $LAST_BACKUP" ;;
     setup-full) opt_setup_full ;;
     setup-oc) opt_setup_oc ;;
+    setup-oc-termux-re) opt_setup_oc_termux_re "${2:-}" ;;
     setup-plugin-omo) opt_setup_plugin_omo ;;
     setup-skills) opt_setup_skills ;;
     setup-mcp) opt_setup_mcp ;;

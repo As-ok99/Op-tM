@@ -18,6 +18,11 @@ opt_doctor() {
   # opencode pin
   if [ "$(state_opencode)" = "installed" ]; then ui_ok "opencode pinned $(state_opencode_version)"
   else ui_warnline "opencode state: $(state_opencode)"; fi
+  if opt_is_termux_re; then
+    ui_ok "Termux re detected (com.termux.re) - install opencode via 'setup oc termux re' (extract+copy)"
+  else
+    ui_warnline "not Termux re (PREFIX=${PREFIX:-unset}) - 'setup oc termux re' disabled here; standard 'setup oc' path applies"
+  fi
   # Chrome :9222
   if curl -fsS --max-time 2 http://127.0.0.1:9222/json/version >/dev/null 2>&1; then
     ui_ok "Chrome DevTools reachable at 127.0.0.1:9222"
