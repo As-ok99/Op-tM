@@ -61,6 +61,7 @@ build_menu() {
   # matches this house is offered (extract+copy on Termux re, bionic dpkg
   # elsewhere); every shared item works in both houses. CLI subcommands
   # keep their own guards for direct/scripted use.
+  _state_prime_opencode_cache
   local env_type subtitle_env
   env_type="$(opt_env_type)"
   MENU_TITLE="Op-tM - OpenCode Termux Modular"
@@ -114,6 +115,7 @@ run_action() {
     "exit")             return 2 ;;
   esac
   rc=$?
+  _state_reset_opencode_cache # any action may have changed the binary; next build re-probes once
   [ "$rc" -ne 0 ] && opt_warn "function exited with code $rc"
   return 0
 }

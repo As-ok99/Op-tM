@@ -40,6 +40,15 @@ case "${STUB_PROFILE:-re}" in
 esac
 STUB
 chmod +x "$STUBDIR/apt-cache"
+cat > "$STUBDIR/opencode" <<'STUB2'
+#!/usr/bin/env bash
+# Stub opencode: counts invocations in $STUB_COUNT_FILE, prints $STUB_VERSION_FILE.
+c=0; [ -f "${STUB_COUNT_FILE:-}" ] && c=$(cat "$STUB_COUNT_FILE")
+c=$((c + 1)); printf '%s' "$c" > "$STUB_COUNT_FILE"
+cat "${STUB_VERSION_FILE:-/dev/null}" 2>/dev/null
+STUB2
+chmod +x "$STUBDIR/opencode"
+export STUB_VERSION_FILE="$STUBDIR/version.txt" STUB_COUNT_FILE="$STUBDIR/count.txt"
 export PATH="$STUBDIR:$PATH"
 
 # --- pkg selection ------------------------------------------------------------
@@ -47,6 +56,8 @@ export PATH="$STUBDIR:$PATH"
 source "$ROOT/core/log.sh"
 # shellcheck disable=SC1091
 source "$ROOT/core/ui.sh"
+# shellcheck disable=SC1091
+source "$ROOT/core/state.sh"
 # shellcheck disable=SC1091
 source "$ROOT/modules/setup_oc.sh"
 
@@ -67,6 +78,23 @@ done
 for tok in nodejs bun ast-grep shellcheck; do
   assert_not_in "$_SETUP_OC_PKGS" "$tok" "re: skips $tok"
 done
+
+# --- opencode version cache ---------------------------------------------------
+echo "-- opencode version cache"
+printf '9.9.9-test1' > "$STUB_VERSION_FILE"; printf '0' > "$STUB_COUNT_FILE"
+_state_prime_opencode_cache
+v1="$(state_opencode_version)"; v2="$(state_opencode_version)"
+count="$(cat "$STUB_COUNT_FILE")"
+{ [ "$v1" = "9.9.9-test1" ] && [ "$v2" = "9.9.9-test1" ]; } && note_ok "cache: value stable across reads" || note_fail "cache: values $v1/$v2 (want 9.9.9-test1)"
+[ "$count" = "1" ] && note_ok "cache: binary spawned once for prime + 2 reads" || note_fail "cache: spawn count=$count (want 1)"
+printf '9.9.9-test2' > "$STUB_VERSION_FILE"
+v3="$(state_opencode_version)"
+[ "$v3" = "9.9.9-test1" ] && note_ok "cache: stale value served until reset (by design)" || note_fail "cache: expected stale 9.9.9-test1, got $v3"
+_state_reset_opencode_cache
+_state_prime_opencode_cache
+v4="$(state_opencode_version)"; count="$(cat "$STUB_COUNT_FILE")"
+[ "$v4" = "9.9.9-test2" ] && note_ok "cache: reset forces re-probe" || note_fail "cache: after reset got $v4 (want 9.9.9-test2)"
+[ "$count" = "2" ] && note_ok "cache: binary spawned twice total after reset" || note_fail "cache: spawn count=$count (want 2)"
 
 # --- env-filtered menu items --------------------------------------------------
 # shellcheck disable=SC1091
