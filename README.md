@@ -51,9 +51,13 @@ chmod 600 ~/.config/opencode/.env
 curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bash
 ```
 
-สคริปต์จะตรวจ Termux/พื้นที่ว่าง/`git`/`curl`/`python3`, โคลน repo ไปที่
-`~/.local/share/Op-tM` (รันซ้ำ = `git pull` อัปเดตที่เดิม), ลิงก์ `~/bin/op-tm`,
+สคริปต์จะเช็คสภาพแวดล้อมก่อนว่าเป็น Termux ปกติ (`com.termux`), Termux re
+(`com.termux.re`) หรืออย่างอื่น แล้วตรวจพื้นที่ว่าง/`git`/`curl`/`python3`,
+โคลน repo ไปที่ `~/.local/share/Op-tM` (รันซ้ำ = `git pull` อัปเดตที่เดิม),
+ลิงก์คำสั่ง `op-tm` ไว้ที่ `$PREFIX/bin` (อยู่บน PATH เริ่มต้นทั้งสองบ้าน
+พิมพ์ `op-tm` ได้เลยในเชลล์ใหม่ ไม่ต้อง set อะไรเพิ่ม) และที่ `~/bin` ด้วย
 แล้ว**เปิดเมนูทันที** — กด Enter/ลูกศรเลือกงานได้เลย ไม่ต้องรันคำสั่งแยก
+(ถ้าไม่มีเทอร์มินัลต่ออยู่ สคริปต์จะพิมพ์คำสั่งให้เปิดเองทีหลังแทนการเปิดเมนู)
 
 > **ค่าเริ่มต้นตอนนี้เป็น public** — ใช้คำสั่งสั้นด้านบนได้เลย ไม่ต้องใช้ token ใด ๆ
 > (ทดสอบ E2E จาก URL สาธารณะนี้จริงแล้วทั้ง clone และเมนู)
@@ -62,34 +66,46 @@ curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bas
 > `curl -H "Authorization: Bearer $(gh auth token)" -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bash`
 > ข้ามขั้นใช้เวลานานได้ด้วย `... | bash -s -- --skip-pkg --skip-opencode`
 
-## เมนู (หน้าตาประมาณนี้ บนจอแคบ Termux)
+## เมนู (กรองตามสภาพแวดล้อมเครื่อง)
+
+เมนูเดียวใน repo เดียวกัน แต่รายการถูกประกอบตามบ้านที่ตรวจเจอตอนเปิดโปรแกรม:
+บน Termux re จะเห็นเฉพาะตัวติดตั้งฝั่ง re ไม่มีรายการของ Termux ปกติโผล่เลย
+และบน Termux ปกติก็กลับกัน ส่วนฟังก์ชันที่เหลือใช้ร่วมกันได้ทุกบ้าน
+(ภาพบน Termux re จริงที่ 80×24 — บน Termux ปกติหัวข้อจะเป็น `Termux official`
+และรายการที่สองคือ `setup oc` แทน `setup oc termux re`):
 
 ```
-  Op-tM - OpenCode Termux Modular
-  live status from this machine
-
-  setup full          installed
-  setup oc            installed
-  setup oc termux re  installed
-  setup plugin omo    pinned
-  setup skills        installed
-  setup mcp           3/3
-  setup env           set
-  backup              20261219-040920
-  restore             2 backups
-  validate            20/20
-  switch provider     20 slots
-  status              dashboard
-  doctor              installed
-  update              ccf507f
-  clean backups       2 backups
-  exit
-
-  ^v / j k move - Enter select - q quit
+┌────────────────────────────────────────────────────────────────────────────┐
+│ ▲ Op-tM - OpenCode Termux Modular                                          │
+│ Termux re (com.termux.re) · live status                                    │
+├────────────────────────────────────────────────────────────────────────────┤
+│ › setup full                                                     installed │
+│   setup oc termux re                                             installed │
+│   setup plugin omo                                                  pinned │
+│   setup skills                                                   installed │
+│   setup mcp                                                            3/3 │
+│   setup env                                                            set │
+│   backup                                                   20261221-015155 │
+│   restore                                                        6 backups │
+│   validate                                                           20/20 │
+│   switch provider                                                 20 slots │
+│   status                                                         dashboard │
+│   doctor                                                         installed │
+│   fix ast-grep                                                     broken │
+│   continue session                                                       │
+│   list sessions                                                          │
+│   update                                                           3f872fb │
+│   clean backups                                                  6 backups │
+│   exit                                                                     │
+├────────────────────────────────────────────────────────────────────────────┤
+│ ^v/jk move · Enter select · q/Esc quit                                     │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
 
-เลื่อนด้วย `↑`/`↓` หรือ `j`/`k` · `Enter` เลือก · `q`/`Esc` ออก ·
-รายการที่เลือกเป็นไฮไลต์พื้นขาวตัวดำ โทนเดียวแบบมินิมอล ·
+เลื่อนด้วย `↑`/`↓` หรือ `j`/`k` (กดค้างรัวจะไม่กระโดดข้ามรายการ และ Enter ที่กด
+ค้าง/กดซ้ำตอนกลับจากอีกหน้าจะไม่เผลอเลือกงานเอง) · `Enter` เลือก · `q`/`Esc` ออก ·
+กรอบกล่องโทนขาว/เทา/ดำสไตล์ Vercel CLI ย่อ-ขยายตามความกว้าง/สูงจอได้โดยไม่แตก
+(จอเตี้ยจะแสดงรายการแบบหน้าต่างเลื่อนตามตัวที่เลือก) ·
 ตัวเลขสถานะข้างรายการอ่านจากเครื่องจริงทุกครั้งที่เปิดเมนู
 (เช่น `not set`, `placeholder`, `3/3`, `20/20`) ไม่ได้ hardcode ว่าติดตั้งแล้ว
 
@@ -98,8 +114,8 @@ curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bas
 | เมนู | ทำอะไร |
 |---|---|
 | setup full | OC + plugin omo + skills + MCP + `.env` ต่อเนื่อง (backup ครั้งเดียวก่อนเริ่ม) |
-| setup oc | เฉพาะ OpenCode (bionic pin `1.19.6-v1.f4e363c8`, ไม่ใช้ npm; `--retry 3` + เช็ค `df`) — บน Termux re จะถูกส่งต่อไป `setup oc termux re` ให้อัตโนมัติ |
-| setup oc termux re | เฉพาะ Termux re (`com.termux.re`): แตก .deb จาก `bd-loser/opencode-bionic` ตรวจ SHA256 แล้ว copy binary ไป `$PREFIX/bin/opencode` (ดูหัวข้อ Termux re ด้านล่าง); บน Termux ปกติเมนูนี้ใช้ไม่ได้ |
+| setup oc | เฉพาะ OpenCode (bionic pin `1.19.6-v1.f4e363c8`, ไม่ใช้ npm; `--retry 3` + เช็ค `df`) — บน Termux re จะถูกส่งต่อไป `setup oc termux re` ให้อัตโนมัติ (เมนูบน Termux re ไม่แสดงรายการนี้ ใช้ `setup oc termux re` แทน) |
+| setup oc termux re | เฉพาะ Termux re (`com.termux.re`): แตก .deb จาก `bd-loser/opencode-bionic` ตรวจ SHA256 แล้ว copy binary ไป `$PREFIX/bin/opencode` (ดูหัวข้อ Termux re ด้านล่าง); บน Termux ปกติเมนูนี้ไม่แสดงและใช้ไม่ได้ (แสดงเฉพาะบน Termux re) |
 | setup plugin omo | plugin pin ใน `opencode.jsonc` (คีย์ `plugin`) + `tui.json` + `omo.jsonc` |
 | setup skills | `skill-creator/SKILL.md` จาก `assets/` + โครงสร้างโฟลเดอร์ |
 | setup mcp | เซิร์ฟเวอร์ `chrome-devtools` (:9222) / `fetch` / `context7` ใน `opencode.jsonc` แบบแก้เฉพาะบล็อก |
@@ -111,6 +127,9 @@ curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bas
 | update | `git pull --ff-only` เอาโค้ดล่าสุด แล้ว validate ให้ทันที (restart `op-tm` เพื่อใช้โค้ดใหม่) |
 | status | dashboard สถานะจริง (เวอร์ชัน, โมเดล, MCP, env, backup ล่าสุด, ดิสก์) |
 | doctor | หาสาเหตุพังยอดฮิต: ดิสก์ < ~2 GiB (`curl (23)`), Chrome :9222 ไม่ตอบ, `.env` placeholder, omo-cli patch, ast-grep runtime |
+| fix ast-grep | ซ่อม OMO runtime `sg` (โหลดมาเป็น binary แบบ glibc รันบน Android ไม่ได้) ด้วย ast-grep จาก pkg ในเครื่องถ้ามี (เก็บตัวเดิมไว้ที่ `sg.glibc.bak`); บน Termux re ที่ repo ยังไม่มีแพ็กเกจนี้จะรายงานตรงๆ ว่าใช้ไม่ได้ชั่วคราวโดยไม่ดาวน์โหลดอะไรเพิ่ม |
+| continue session | เปิด `opencode --continue` ต่อเซสชันล่าสุดทันที (คำสั่งตรง: `op-tm continue [args...]`) |
+| list sessions | แสดงรายการเซสชันด้วย `opencode session list` แล้วกลับเมนู (คำสั่งตรง: `op-tm sessions`) |
 | clean backups | เลือก backup ที่จะลบด้วยลูกศร + ยืนยัน `y/N` ทุกครั้ง |
 
 ### Termux re (`com.termux.re`) — `setup oc termux re`
@@ -131,7 +150,38 @@ Termux re คือ Termux codebase เดียวกันแต่คนล�
 บน Termux ปกติรายการนี้จะรายงานว่าใช้ไม่ได้และแนะนำให้ใช้ `setup oc` แทน
 
 ใช้แบบไม่เปิดเมนู (scriptable) ก็ได้: `op-tm validate` · `op-tm status` · `op-tm update` ·
-`op-tm doctor` · `op-tm backup` · `op-tm setup-skills` ฯลฯ (ดู `op-tm --help`)
+`op-tm doctor` · `op-tm backup` · `op-tm setup-skills` · `op-tm fix-astgrep` ·
+`op-tm continue` · `op-tm sessions` · `op-tm models` · `op-tm stats` ฯลฯ (ดู `op-tm --help`)
+
+## ใช้ OMO / เซสชันต่อ (คำสั่งตรง)
+
+นอกจากเมนู มี passthrough ไปยัง `opencode` CLI แบบมี guard
+(ถ้ายังไม่มี opencode จะบอกให้รัน setup ก่อน ไม่พังกลางทาง):
+
+```bash
+op-tm continue [--fork]   # ต่อเซสชันล่าสุดทันที (exec แทนที่ op-tm)
+op-tm sessions            # รายการเซสชัน (opencode session list)
+op-tm models [provider]   # รายการโมเดลที่ provider เห็นจริง
+op-tm stats               # สถิติ token/ค่าใช้จ่ายของ opencode
+```
+
+## ข้อจำกัดที่ทราบ (เช็คจากเครื่องจริง)
+
+- **bun บน Termux re**: repo ของ Termux re ไม่มีแพ็กเกจ `bun` และไม่มี
+  `nodejs` (มี `nodejs-lts` แทน) — ขั้นติดตั้งจะเลือก `nodejs-lts` ให้เองและข้าม
+  `bun` พร้อมคำเตือน ตัว plugin หลักไม่พัง (รันด้วย runtime ในตัว opencode)
+  แต่ MCP ที่สั่งผ่าน `bunx` โดยตรงจะใช้ไม่ได้
+- **ast-grep (`sg`)**: runtime ที่ OMO โหลดมาเองเป็น binary แบบ glibc รันบน
+  Android ไม่ได้ทั้งสองบ้าน — เมนู `fix ast-grep` จะชี้ runtime ไป binary จาก pkg
+  ให้เมื่อมี (`ast-grep` ถูกเพิ่มในชุด pkg แบบข้ามถ้า repo ไม่มี) บน Termux re
+  repo ยังไม่มีแพ็กเกจนี้ ณ ปัจจุบัน จึงยังซ่อมไม่ได้ที่นั่น (เช็คด้วย
+  `apt-cache policy ast-grep`)
+- **Chrome `:9222`**: MCP `chrome-devtools` ต้องเปิด Chrome แบบ remote debugging
+  ที่พอร์ต 9222 ก่อน ส่วน MCP อื่นไม่เกี่ยว
+- **omo-cli**: เป็นเครื่องมือ CLI คนละตัวกับ plugin ใน OpenCode ไม่ติดตั้งก็ไม่กระทบ
+  การใช้งานผ่าน `opencode` เลย (doctor เตือนไว้เฉย ๆ)
+- **shellcheck**: ถูกเพิ่มในชุด pkg แบบเดียวกับ ast-grep (มีใน repo ไหนก็ลงที่นั่น
+  เงียบ ๆ ถ้าไม่มี) — บน Termux re ณ ปัจจุบันยังไม่มีแพ็กเกจนี้
 
 ## switch provider (interactive จริง)
 
