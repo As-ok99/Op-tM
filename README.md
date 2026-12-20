@@ -66,6 +66,20 @@ curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bas
 > `curl -H "Authorization: Bearer $(gh auth token)" -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bash`
 > ข้ามขั้นใช้เวลานานได้ด้วย `... | bash -s -- --skip-pkg --skip-opencode`
 
+### ใช้ Termux สองตัวควบคู่กัน (official + Termux re)
+
+Termux ปกติ (`com.termux`) และ Termux re (`com.termux.re`) เป็นคนละแอป
+ลงเครื่องเดียวกันได้พร้อมกัน ข้อมูลและ `$PREFIX` แยกกันเด็ดขาด —
+เหมาะกับการเทสต์ Op-tM ทั้งสองบ้านบนมือถือเครื่องเดียว:
+
+- Termux ปกติ (ต้นทาง): <https://github.com/termux/termux-app/releases>
+- Termux re (ดาวน์โหลด): <https://github.com/riyadmondol2006/termux-app-RE/releases/tag/v1.1.3>
+
+ติดตั้ง Op-tM ในแต่ละแอปด้วยคำสั่ง curl เดียวกันด้านบน ตัวติดตั้งจะเช็คบ้านจาก
+`$PREFIX`/package name ให้เอง และเมนูจะแสดงเฉพาะฟังก์ชันของบ้านนั้น
+(บน Termux re ไม่มีรายการ `setup oc` แบบปกติ และบน Termux ปกติไม่มีรายการ
+Termux re) — ไม่ต้องเลือกบ้านเองและไม่ต้องระวังว่าจะกดผิดฝั่ง
+
 ## เมนู (กรองตามสภาพแวดล้อมเครื่อง)
 
 เมนูเดียวใน repo เดียวกัน แต่รายการถูกประกอบตามบ้านที่ตรวจเจอตอนเปิดโปรแกรม:
@@ -94,6 +108,7 @@ curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bas
 │   fix ast-grep                                                     broken │
 │   continue session                                                       │
 │   list sessions                                                          │
+│   op-tm-omo-level                                                       L2 │
 │   update                                                           3f872fb │
 │   clean backups                                                  6 backups │
 │   exit                                                                     │
@@ -130,6 +145,7 @@ curl -fsSL https://raw.githubusercontent.com/As-ok99/Op-tM/main/install.sh | bas
 | fix ast-grep | ซ่อม OMO runtime `sg` (โหลดมาเป็น binary แบบ glibc รันบน Android ไม่ได้) ด้วย ast-grep จาก pkg ในเครื่องถ้ามี (เก็บตัวเดิมไว้ที่ `sg.glibc.bak`); บน Termux re ที่ repo ยังไม่มีแพ็กเกจนี้จะรายงานตรงๆ ว่าใช้ไม่ได้ชั่วคราวโดยไม่ดาวน์โหลดอะไรเพิ่ม |
 | continue session | เปิด `opencode --continue` ต่อเซสชันล่าสุดทันที (คำสั่งตรง: `op-tm continue [args...]`) |
 | list sessions | แสดงรายการเซสชันด้วย `opencode session list` แล้วกลับเมนู (คำสั่งตรง: `op-tm sessions`) |
+| op-tm-omo-level | (ทดลอง) แดชบอร์ดวัดระดับเครื่อง L0–L3 + extras พร้อมปุ่ม level-up ที่เรียก flow เดิม (`level up: pkg tools` / `fix ast-grep` / `continue session`); คำสั่งตรง: `op-tm omo-level [show]` — ดูเซ็กชันด้านล่าง |
 | clean backups | เลือก backup ที่จะลบด้วยลูกศร + ยืนยัน `y/N` ทุกครั้ง |
 
 ### Termux re (`com.termux.re`) — `setup oc termux re`
@@ -151,7 +167,32 @@ Termux re คือ Termux codebase เดียวกันแต่คนล�
 
 ใช้แบบไม่เปิดเมนู (scriptable) ก็ได้: `op-tm validate` · `op-tm status` · `op-tm update` ·
 `op-tm doctor` · `op-tm backup` · `op-tm setup-skills` · `op-tm fix-astgrep` ·
-`op-tm continue` · `op-tm sessions` · `op-tm models` · `op-tm stats` ฯลฯ (ดู `op-tm --help`)
+`op-tm continue` · `op-tm sessions` · `op-tm models` · `op-tm stats` · `op-tm omo-level [show]` ฯลฯ (ดู `op-tm --help`)
+
+## op-tm-omo-level (ทดลอง)
+
+> **ยังไม่เคยลองบนเครื่องอื่นเลย** — ฟีเจอร์นี้เขียนและลองเฉพาะบนเครื่องพัฒนา
+> (Android 10, API 29) กรุณาดูแลเครื่องของตัวเองตามสบาย สไตล์เครื่องใครเครื่องมัน
+> ผลบน Android รุ่นอื่น/เวอร์ชันอื่นถือเป็น best-effort ไม่มีการรับประกันใด ๆ
+> และ "Android 10 มาได้แค่นี้" คือขอบเขตที่ทดสอบจริงในตอนนี้
+
+เมนู `op-tm-omo-level` (หรือคำสั่ง `op-tm omo-level`) เปิดแดชบอร์ดวัด "ระดับ"
+ของเครื่องเป็นขั้นต่อเนื่อง:
+
+- **L0 core** — opencode เวอร์ชัน pin ติดตั้งอยู่
+- **L1 plugin** — oh-my-openagent pin ในคอนฟิก
+- **L2 tools** — มี `node` + `ripgrep` + `jq` (พื้นฐานที่ agent ใช้ค้นหาและอ่าน JSON)
+- **L3 runtime** — ตัว `sg` ของ OMO รันได้จริงบนเครื่องนี้
+
+ระดับที่แสดงคือขั้นสูงสุดที่ผ่านแบบต่อเนื่อง (เช่น ขาด L3 จะหยุดที่ L2)
+พร้อมบรรทัด extras (bun/shellcheck/tmux/gh, Chrome `:9222`, omo-cli, MCP,
+โมเดล, `.env`) และบรรทัด `next unlock` บอกว่าขั้นถัดไปต้องทำอะไร
+ปุ่มในซับเมนูทุกปุ่มเรียก flow เดิมเท่านั้น (`show my level` อ่านอย่างเดียว,
+`level up: pkg tools` คือขั้น pkg ของ setup, `level up: fix ast-grep`,
+`continue session`) ไม่เปลี่ยนค่าเริ่มต้นใด ๆ ของระบบ
+ดูแบบไม่เปิดเมนู: `op-tm omo-level show`
+เครื่องพัฒนา (Termux re, Android 10) ปัจจุบันอยู่ระดับ **L2** —
+ขาด L3 เพราะ repo ของ Termux re ยังไม่มีแพ็กเกจ `ast-grep` (ดูข้อจำกัดด้านล่าง)
 
 ## ใช้ OMO / เซสชันต่อ (คำสั่งตรง)
 
